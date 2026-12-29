@@ -1,0 +1,54 @@
+[
+  {
+    "id": "2026-w52",
+    "year": "2026",
+    "curriculum": "Old Testament",
+    "start": "2026-12-28",
+    "end": "2027-01-03",
+    "weekLabel": "Dec 28, 2026 – Jan 3, 2027",
+    "scriptureBlock": "Malachi",
+    "quote": "Bring ye all the tithes into the storehouse, that there may be meat in mine house, and prove me now herewith, saith the Lord of hosts, if I will not open you the windows of heaven, and pour you out a blessing.",
+    "reference": "Malachi 3:10",
+    "reflection": "Where have you seen God's promised blessings show up when you put Him first—even in small ways?",
+    "topics": ["Faith", "Obedience", "Blessings"]
+  },
+  {
+    "id": "2027-w01",
+    "year": "2027",
+    "curriculum": "New Testament",
+    "start": "2027-01-04",
+    "end": "2027-01-10",
+    "weekLabel": "Jan 4 – Jan 10, 2027",
+    "scriptureBlock": "Matthew 1; Luke 1",
+    "quote": "For with God nothing shall be impossible.",
+    "reference": "Luke 1:37",
+    "reflection": "What challenge in your life right now feels impossible, and how does knowing Christ's power change your next step?",
+    "topics": ["Faith", "Hope", "Trust"]
+  },
+  {
+    "id": "2027-w02",
+    "year": "2027",
+    "curriculum": "New Testament",
+    "start": "2027-01-11",
+    "end": "2027-01-17",
+    "weekLabel": "Jan 11 – Jan 17, 2027",
+    "scriptureBlock": "Matthew 2; Luke 2",
+    "quote": "Wist ye not that I must be about my Father's business?",
+    "reference": "Luke 2:49",
+    "reflection": "How can a teenager or adult today make time for their 'Father's business' during a busy week of school or work?",
+    "topics": ["Discipleship", "Priorities", "Youth"]
+  },
+  {
+    "id": "2027-w03",
+    "year": "2027",
+    "curriculum": "New Testament",
+    "start": "2027-01-18",
+    "end": "2027-01-24",
+    "weekLabel": "Jan 18 – Jan 24, 2027",
+    "scriptureBlock": "John 1",
+    "quote": "Come and see.",
+    "reference": "John 1:39",
+    "reflection": "Who is one person in your circle you could invite to 'come and see' something good about Jesus Christ this week?",
+    "topics": ["Invitation", "Testimony", "Discipleship"]
+  }
+]
