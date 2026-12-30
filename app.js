@@ -120,6 +120,17 @@ function showLessonDetail(lesson) {
   document.getElementById("lesson-date").textContent = lesson.date || "";
   document.getElementById("lesson-title").textContent = lesson.title || "";
   document.getElementById("lesson-scripture").textContent = lesson.scripture || "";
+
+  const noteEl = document.getElementById("lesson-school-note");
+  if (noteEl) {
+    if (lesson.schoolNote) {
+      noteEl.textContent = lesson.schoolNote;
+      noteEl.classList.remove("hidden");
+    } else {
+      noteEl.textContent = "";
+      noteEl.classList.add("hidden");
+    }
+  }
   document.getElementById("lesson-summary").textContent = lesson.summary || "";
 
   const list = document.getElementById("lesson-points");

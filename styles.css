@@ -493,3 +493,15 @@ body {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.school-note {
+  display: inline-block;
+  margin: 6px 0 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
