@@ -30,9 +30,9 @@ function pickCurrentWeekQuote(quotes) {
   const today = new Date().toISOString().slice(0, 10);
   const match = quotes.find((q) => today >= q.start && today <= q.end);
   if (match) return match;
-  // Fallback: latest quote whose start date is <= today, or the very first entry
+  // Fallback: latest quote whose start date is <= today, or the earliest upcoming entry
   const past = quotes.find((q) => q.start <= today);
-  return past || quotes[0];
+  return past || quotes[quotes.length - 1];
 }
 
 function renderFeatured(q) {
@@ -55,6 +55,71 @@ function renderFeatured(q) {
   });
 
   document.getElementById("copy-status").textContent = "";
+  renderDailyLessons(q);
+}
+
+function renderDailyLessons(q) {
+  const section = document.getElementById("daily-seminary");
+  const tabsEl = document.getElementById("day-tabs");
+  const lessons = q.dailyLessons || [];
+
+  if (!lessons.length) {
+    section.classList.add("hidden");
+    return;
+  }
+
+  section.classList.remove("hidden");
+  tabsEl.innerHTML = "";
+
+  // Auto-select today's lesson if it matches, otherwise default to Day 1
+  const todayStr = new Date().toISOString().slice(0, 10);
+  let activeIndex = lessons.findIndex((l) => l.date === todayStr);
+  if (activeIndex === -1) activeIndex = 0;
+
+  lessons.forEach((lesson, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "day-tab" + (idx === activeIndex ? " active" : "");
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", idx === activeIndex ? "true" : "false");
+    btn.textContent = lesson.day || `Day ${idx + 1}`;
+    btn.addEventListener("click", () => {
+      tabsEl.querySelectorAll(".day-tab").forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      showLessonDetail(lesson);
+    });
+    tabsEl.appendChild(btn);
+  });
+
+  showLessonDetail(lessons[activeIndex]);
+}
+
+function showLessonDetail(lesson) {
+  document.getElementById("lesson-number").textContent = lesson.lessonNumber || "";
+  document.getElementById("lesson-date").textContent = lesson.date || "";
+  document.getElementById("lesson-title").textContent = lesson.title || "";
+  document.getElementById("lesson-scripture").textContent = lesson.scripture || "";
+  document.getElementById("lesson-summary").textContent = lesson.summary || "";
+
+  const list = document.getElementById("lesson-points");
+  list.innerHTML = "";
+  (lesson.keyPoints || []).forEach((pt) => {
+    const li = document.createElement("li");
+    li.textContent = pt;
+    list.appendChild(li);
+  });
+
+  const link = document.getElementById("lesson-slides-link");
+  if (lesson.slidesUrl) {
+    link.href = lesson.slidesUrl;
+    link.classList.remove("hidden");
+  } else {
+    link.classList.add("hidden");
+  }
 }
 
 function populateTopicFilter() {
@@ -129,22 +194,18 @@ function downloadQuoteCard() {
   const W = canvas.width;
   const H = canvas.height;
 
-  // Background
   ctx.fillStyle = "#f8f6f2";
   ctx.fillRect(0, 0, W, H);
 
-  // Inner border frame
   ctx.strokeStyle = "#2c4a6b";
   ctx.lineWidth = 4;
   ctx.strokeRect(56, 56, W - 112, H - 112);
 
-  // Header label
   ctx.fillStyle = "#2c4a6b";
   ctx.font = "600 28px Inter, Arial, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(currentQuote.scriptureBlock.toUpperCase(), W / 2, 160);
 
-  // Wrapped Quote
   ctx.fillStyle = "#1f2428";
   ctx.font = "italic 500 48px Lora, Georgia, serif";
   const lines = wrapText(ctx, `“${currentQuote.quote}”`, W - 220);
@@ -156,12 +217,10 @@ function downloadQuoteCard() {
     ctx.fillText(line, W / 2, startY + i * lineHeight);
   });
 
-  // Reference
   ctx.fillStyle = "#2c4a6b";
   ctx.font = "600 34px Inter, Arial, sans-serif";
   ctx.fillText(`— ${currentQuote.reference}`, W / 2, startY + totalHeight + 50);
 
-  // Footer URL
   ctx.fillStyle = "#5f6672";
   ctx.font = "500 26px Inter, Arial, sans-serif";
   ctx.fillText("quotesofchrist.com", W / 2, H - 110);

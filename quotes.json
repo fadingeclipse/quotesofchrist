@@ -1,18 +1,5 @@
 [
   {
-    "id": "2026-w52",
-    "year": "2026",
-    "curriculum": "Old Testament",
-    "start": "2026-12-28",
-    "end": "2027-01-03",
-    "weekLabel": "Dec 28, 2026 – Jan 3, 2027",
-    "scriptureBlock": "Malachi",
-    "quote": "Bring ye all the tithes into the storehouse, that there may be meat in mine house, and prove me now herewith, saith the Lord of hosts, if I will not open you the windows of heaven, and pour you out a blessing.",
-    "reference": "Malachi 3:10",
-    "reflection": "Where have you seen God's promised blessings show up when you put Him first—even in small ways?",
-    "topics": ["Faith", "Obedience", "Blessings"]
-  },
-  {
     "id": "2027-w01",
     "year": "2027",
     "curriculum": "New Testament",
@@ -23,7 +10,68 @@
     "quote": "For with God nothing shall be impossible.",
     "reference": "Luke 1:37",
     "reflection": "What challenge in your life right now feels impossible, and how does knowing Christ's power change your next step?",
-    "topics": ["Faith", "Hope", "Trust"]
+    "topics": [
+      "Faith",
+      "Hope",
+      "Trust"
+    ],
+    "dailyLessons": [
+      {
+        "day": "Mon",
+        "dayNumber": 1,
+        "date": "2027-01-04",
+        "lessonNumber": "Lesson 1",
+        "title": "Introduction to the New Testament",
+        "scripture": "Matthew 1; Luke 1",
+        "summary": "",
+        "keyPoints": [],
+        "slidesUrl": "https://drive.google.com/drive/folders/16747ZrFGR3AKO7z_A9VldIfNFOap4jnh"
+      },
+      {
+        "day": "Tue",
+        "dayNumber": 2,
+        "date": "2027-01-05",
+        "lessonNumber": "Lesson 2",
+        "title": "Matthew 1",
+        "scripture": "Matthew 1",
+        "summary": "",
+        "keyPoints": [],
+        "slidesUrl": "https://drive.google.com/drive/folders/1zWhlN5ckQ7SZbFHIHcGSKameCuazdEzU"
+      },
+      {
+        "day": "Wed",
+        "dayNumber": 3,
+        "date": "2027-01-06",
+        "lessonNumber": "Lesson 3",
+        "title": "Luke 1",
+        "scripture": "Luke 1",
+        "summary": "",
+        "keyPoints": [],
+        "slidesUrl": "https://drive.google.com/drive/folders/16qSviTnmaAU9fkQUEEDFfij-5iIXSaqk"
+      },
+      {
+        "day": "Thu",
+        "dayNumber": 4,
+        "date": "2027-01-07",
+        "lessonNumber": "Lesson 4",
+        "title": "Luke 2:1–14",
+        "scripture": "Luke 2:1–14",
+        "summary": "",
+        "keyPoints": [],
+        "slidesUrl": "https://drive.google.com/drive/folders/1jGY-zcf1jtBOthSDEIO3c1FPOVX1JlIR"
+      },
+      {
+        "day": "Fri",
+        "dayNumber": 5,
+        "date": "2027-01-08",
+        "lessonNumber": "Lesson 5",
+        "title": "Luke 2:1–39; Matthew 2:1–12",
+        "scripture": "Luke 2:1–39; Matthew 2:1–12",
+        "summary": "",
+        "keyPoints": [],
+        "slidesUrl": "https://drive.google.com/drive/folders/1z5MOl987jcEySdkUuzHCgr8AQ5qtOphG"
+      }
+    ]
   },
   {
     "id": "2027-w02",
@@ -32,23 +80,71 @@
     "start": "2027-01-11",
     "end": "2027-01-17",
     "weekLabel": "Jan 11 – Jan 17, 2027",
-    "scriptureBlock": "Matthew 2; Luke 2",
-    "quote": "Wist ye not that I must be about my Father's business?",
-    "reference": "Luke 2:49",
-    "reflection": "How can a teenager or adult today make time for their 'Father's business' during a busy week of school or work?",
-    "topics": ["Discipleship", "Priorities", "Youth"]
-  },
-  {
-    "id": "2027-w03",
-    "year": "2027",
-    "curriculum": "New Testament",
-    "start": "2027-01-18",
-    "end": "2027-01-24",
-    "weekLabel": "Jan 18 – Jan 24, 2027",
     "scriptureBlock": "John 1",
     "quote": "Come and see.",
     "reference": "John 1:39",
     "reflection": "Who is one person in your circle you could invite to 'come and see' something good about Jesus Christ this week?",
-    "topics": ["Invitation", "Testimony", "Discipleship"]
+    "topics": [
+      "Invitation",
+      "Testimony",
+      "Discipleship"
+    ],
+    "dailyLessons": [
+      {
+        "day": "Mon",
+        "dayNumber": 1,
+        "date": "2027-01-11",
+        "lessonNumber": "Lesson 6",
+        "title": "John 1:1–16",
+        "scripture": "John 1:1–16",
+        "summary": "",
+        "keyPoints": [],
+        "slidesUrl": "https://drive.google.com/drive/folders/1fA1Iem71v31YC-QvMulHdJEB8yJFb-Vi"
+      },
+      {
+        "day": "Tue",
+        "dayNumber": 2,
+        "date": "2027-01-12",
+        "lessonNumber": "Lesson 7",
+        "title": "John 1:35–51",
+        "scripture": "John 1:35–51",
+        "summary": "",
+        "keyPoints": [],
+        "slidesUrl": "https://drive.google.com/drive/folders/1pYbFpWC5e__oZQGUbFw3-ljTspdSbVGv"
+      },
+      {
+        "day": "Wed",
+        "dayNumber": 3,
+        "date": "2027-01-13",
+        "lessonNumber": "Lesson 8",
+        "title": "Doctrinal Mastery Practice 1",
+        "scripture": "Doctrinal Mastery",
+        "summary": "",
+        "keyPoints": [],
+        "slidesUrl": "https://drive.google.com/drive/folders/1mQOhK6rUFBgk2QONTBaciQ4xNPsVhy3r"
+      },
+      {
+        "day": "Thu",
+        "dayNumber": 4,
+        "date": "2027-01-14",
+        "lessonNumber": "Lesson 208",
+        "title": "“Stand Fast with Love in Proclaiming Truth”",
+        "scripture": "Life Preparation",
+        "summary": "",
+        "keyPoints": [],
+        "slidesUrl": ""
+      },
+      {
+        "day": "Fri",
+        "dayNumber": 5,
+        "date": "2027-01-15",
+        "lessonNumber": "Special",
+        "title": "Favorite Title of the Savior – Shared by the Students",
+        "scripture": "John 1",
+        "summary": "",
+        "keyPoints": [],
+        "slidesUrl": ""
+      }
+    ]
   }
 ]

@@ -89,6 +89,11 @@ body {
   text-transform: uppercase;
 }
 
+.badge-subtle {
+  background: var(--pill-bg);
+  color: var(--accent);
+}
+
 .meta-date {
   font-size: 0.9rem;
   color: var(--muted);
@@ -156,12 +161,14 @@ body {
 }
 
 .btn {
+  display: inline-block;
   padding: 10px 18px;
   border-radius: 8px;
   font-size: 0.92rem;
   font-weight: 500;
   cursor: pointer;
   border: 1px solid transparent;
+  text-decoration: none;
   transition: background 0.15s ease;
 }
 
@@ -189,6 +196,105 @@ body {
   font-size: 0.85rem;
   color: var(--accent);
   margin-top: 8px;
+}
+
+/* Daily Seminary Section */
+.seminary-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 32px;
+  margin-top: 28px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+}
+
+.seminary-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.seminary-header h2 {
+  font-family: "Lora", Georgia, serif;
+  font-size: 1.35rem;
+  margin-top: 6px;
+}
+
+.day-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.day-tab {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.day-tab:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.day-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.lesson-card {
+  background: var(--bg);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 20px 22px;
+}
+
+.lesson-num {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.lesson-title {
+  font-family: "Lora", Georgia, serif;
+  font-size: 1.25rem;
+  margin: 6px 0 4px;
+  color: var(--text);
+}
+
+.lesson-summary {
+  margin-bottom: 14px;
+  color: var(--text);
+}
+
+.lesson-summary:empty {
+  display: none;
+}
+
+.lesson-points {
+  margin-left: 20px;
+  margin-bottom: 18px;
+  color: var(--text);
+}
+
+.lesson-points:empty {
+  display: none;
+}
+
+.lesson-points li {
+  margin-bottom: 6px;
 }
 
 /* Archive */
@@ -291,7 +397,8 @@ body {
 }
 
 @media (max-width: 600px) {
-  .hero-card {
-    padding: 24px 20px;
+  .hero-card,
+  .seminary-section {
+    padding: 22px 18px;
   }
 }
