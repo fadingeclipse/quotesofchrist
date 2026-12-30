@@ -1,5 +1,7 @@
 let allQuotes = [];
+let chronologicalQuotes = [];
 let currentQuote = null;
+let currentIndex = -1;
 
 document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("year-now").textContent = new Date().getFullYear();
@@ -7,12 +9,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     const res = await fetch("quotes.json");
     allQuotes = await res.json();
-    // Sort newest first for archive
+    // Keep chronological copy for Prev/Next navigation; archive newest first
+    chronologicalQuotes = [...allQuotes].sort((a, b) => a.start.localeCompare(b.start));
     allQuotes.sort((a, b) => b.start.localeCompare(a.start));
 
     populateTopicFilter();
     currentQuote = pickCurrentWeekQuote(allQuotes);
+    currentIndex = chronologicalQuotes.findIndex((q) => q.id === currentQuote?.id);
     renderFeatured(currentQuote);
+    updateWeekNavButtons();
     renderArchive(allQuotes);
   } catch (err) {
     document.getElementById("feat-quote").textContent =
@@ -22,6 +27,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("search-input").addEventListener("input", filterArchive);
   document.getElementById("topic-filter").addEventListener("change", filterArchive);
+  document.getElementById("prev-week-btn").addEventListener("click", () => stepWeek(-1));
+  document.getElementById("next-week-btn").addEventListener("click", () => stepWeek(1));
   document.getElementById("copy-btn").addEventListener("click", copyCurrentQuote);
   document.getElementById("download-btn").addEventListener("click", downloadQuoteCard);
 });
@@ -169,7 +176,9 @@ function renderArchive(quotes) {
       <div class="card-ref">— ${q.reference}</div>
     `;
     card.addEventListener("click", () => {
+      currentIndex = chronologicalQuotes.findIndex((item) => item.id === q.id);
       renderFeatured(q);
+      updateWeekNavButtons();
       document.getElementById("featured").scrollIntoView({ behavior: "smooth" });
     });
     grid.appendChild(card);
@@ -246,4 +255,20 @@ function wrapText(ctx, text, maxWidth) {
   }
   if (line) lines.push(line);
   return lines;
+}
+
+function stepWeek(delta) {
+  const nextIdx = currentIndex + delta;
+  if (nextIdx < 0 || nextIdx >= chronologicalQuotes.length) return;
+  currentIndex = nextIdx;
+  renderFeatured(chronologicalQuotes[currentIndex]);
+  updateWeekNavButtons();
+}
+
+function updateWeekNavButtons() {
+  const prevBtn = document.getElementById("prev-week-btn");
+  const nextBtn = document.getElementById("next-week-btn");
+  if (!prevBtn || !nextBtn) return;
+  prevBtn.disabled = currentIndex <= 0;
+  nextBtn.disabled = currentIndex < 0 || currentIndex >= chronologicalQuotes.length - 1;
 }
