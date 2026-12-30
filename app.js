@@ -29,17 +29,27 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("topic-filter").addEventListener("change", filterArchive);
   document.getElementById("prev-week-btn").addEventListener("click", () => stepWeek(-1));
   document.getElementById("next-week-btn").addEventListener("click", () => stepWeek(1));
+  document.getElementById("today-btn").addEventListener("click", goToToday);
   document.getElementById("copy-btn").addEventListener("click", copyCurrentQuote);
   document.getElementById("download-btn").addEventListener("click", downloadQuoteCard);
 });
 
+function getLocalDateStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 function pickCurrentWeekQuote(quotes) {
-  const today = new Date().toISOString().slice(0, 10);
-  const match = quotes.find((q) => today >= q.start && today <= q.end);
+  const today = getLocalDateStr();
+  const asc = [...quotes].sort((a, b) => a.start.localeCompare(b.start));
+  const match = asc.find((q) => today >= q.start && today <= q.end);
   if (match) return match;
   // Fallback: latest quote whose start date is <= today, or the earliest upcoming entry
-  const past = quotes.find((q) => q.start <= today);
-  return past || quotes[quotes.length - 1];
+  const past = [...asc].reverse().find((q) => q.start <= today);
+  return past || asc[0];
 }
 
 function renderFeatured(q) {
@@ -79,7 +89,7 @@ function renderDailyLessons(q) {
   tabsEl.innerHTML = "";
 
   // Auto-select today's lesson if it matches, otherwise default to Day 1
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalDateStr();
   let activeIndex = lessons.findIndex((l) => l.date === todayStr);
   if (activeIndex === -1) activeIndex = 0;
 
@@ -258,6 +268,11 @@ function wrapText(ctx, text, maxWidth) {
 }
 
 function stepWeek(delta) {
+  if (!chronologicalQuotes.length) return;
+  if (currentIndex < 0) {
+    const fallback = pickCurrentWeekQuote(chronologicalQuotes);
+    currentIndex = Math.max(0, chronologicalQuotes.findIndex((q) => q.id === fallback?.id));
+  }
   const nextIdx = currentIndex + delta;
   if (nextIdx < 0 || nextIdx >= chronologicalQuotes.length) return;
   currentIndex = nextIdx;
@@ -265,10 +280,22 @@ function stepWeek(delta) {
   updateWeekNavButtons();
 }
 
+function goToToday() {
+  if (!chronologicalQuotes.length) return;
+  const todayQuote = pickCurrentWeekQuote(chronologicalQuotes);
+  currentIndex = chronologicalQuotes.findIndex((q) => q.id === todayQuote?.id);
+  renderFeatured(todayQuote);
+  updateWeekNavButtons();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function updateWeekNavButtons() {
   const prevBtn = document.getElementById("prev-week-btn");
   const nextBtn = document.getElementById("next-week-btn");
   if (!prevBtn || !nextBtn) return;
-  prevBtn.disabled = currentIndex <= 0;
-  nextBtn.disabled = currentIndex < 0 || currentIndex >= chronologicalQuotes.length - 1;
+  prevBtn.disabled = chronologicalQuotes.length <= 1 || currentIndex <= 0;
+  nextBtn.disabled =
+    chronologicalQuotes.length <= 1 ||
+    currentIndex < 0 ||
+    currentIndex >= chronologicalQuotes.length - 1;
 }

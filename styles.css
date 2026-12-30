@@ -37,7 +37,10 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 64px;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 0;
 }
 
 .brand {
@@ -430,6 +433,60 @@ body {
 .nav-btn:hover:not(:disabled) {
   border-color: var(--accent);
   background: var(--pill-bg);
+}
+
+.nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.section-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.nav a {
+  margin-left: 0;
+  white-space: nowrap;
+}
+
+.nav-btn {
+  background: var(--bg);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.nav-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--pill-bg);
+}
+
+.nav-btn-today {
+  background: var(--pill-bg);
+  border-color: var(--accent);
+  font-weight: 600;
 }
 
 .nav-btn:disabled {
