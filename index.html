@@ -39,6 +39,7 @@
   </header>
 
   <main class="container">
+    <div class="primary-column">
     <!-- Featured Quote of the Week (Phase 1) -->
     <section id="featured" class="hero-card">
       <div class="meta-row">
@@ -109,6 +110,25 @@
       <div id="archive-grid" class="archive-grid"></div>
       <p id="no-results" class="no-results hidden">No matching quotes found.</p>
     </section>
+      </div>
+    <aside id="monthly-calendar-aside" class="calendar-sidebar" aria-label="Monthly Seminary Calendar">
+      <div class="calendar-card">
+        <div class="calendar-header">
+          <button id="cal-prev-month" class="cal-nav-btn" type="button" aria-label="Previous month">&lsaquo;</button>
+          <h2 id="cal-month-label" class="cal-month-label">January 2027</h2>
+          <button id="cal-next-month" class="cal-nav-btn" type="button" aria-label="Next month">&rsaquo;</button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div id="cal-grid" class="calendar-grid" role="grid"></div>
+        <div class="calendar-legend">
+          <span class="legend-item"><i class="dot dot-lesson"></i> Lesson</span>
+          <span class="legend-item"><i class="dot dot-note"></i> WS/FCS Note</span>
+          <span class="legend-item"><i class="dot dot-selected"></i> Selected</span>
+        </div>
+      </div>
+    </aside>
   </main>
 
   <footer class="site-footer">

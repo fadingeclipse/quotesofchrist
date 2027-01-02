@@ -2,6 +2,9 @@ let allQuotes = [];
 let chronologicalQuotes = [];
 let currentQuote = null;
 let currentIndex = -1;
+let lessonDateMap = new Map();
+let selectedDateStr = null;
+let calendarViewDate = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("year-now").textContent = new Date().getFullYear();
@@ -21,11 +24,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       ? chronologicalQuotes.find((q) => q.id === paramWeek)
       : null;
 
+    buildLessonDateMap(chronologicalQuotes);
     currentQuote = linkedQuote || pickCurrentWeekQuote(allQuotes);
     currentIndex = chronologicalQuotes.findIndex((q) => q.id === currentQuote?.id);
-    renderFeatured(currentQuote, paramDay ? parseInt(paramDay, 10) : null);
+
+    const paramDate = params.get("date");
+    const initialDate =
+      (paramDate && lessonDateMap.has(paramDate) ? paramDate : null) ||
+      getLocalDateStr();
+
+    calendarViewDate = parseDateParts(initialDate);
+    renderFeatured(currentQuote, paramDay ? parseInt(paramDay, 10) : null, paramDate ? initialDate : null);
     updateWeekNavButtons();
     renderArchive(allQuotes);
+    bindCalendarControls();
+    renderMonthlyCalendar();
   } catch (err) {
     document.getElementById("feat-quote").textContent =
       "Unable to load quotes. Make sure quotes.json is in the same folder.";
@@ -61,7 +74,7 @@ function pickCurrentWeekQuote(quotes) {
   return past || asc[0];
 }
 
-function renderFeatured(q, preferredDayNumber = null) {
+function renderFeatured(q, preferredDayNumber = null, preferredDateStr = null) {
   if (!q) return;
   currentQuote = q;
   document.getElementById("feat-badge").textContent = `${q.year} · ${q.curriculum}`;
@@ -81,10 +94,10 @@ function renderFeatured(q, preferredDayNumber = null) {
   });
 
   document.getElementById("copy-status").textContent = "";
-  renderDailyLessons(q, preferredDayNumber);
+  renderDailyLessons(q, preferredDayNumber, preferredDateStr);
 }
 
-function renderDailyLessons(q, preferredDayNumber = null) {
+function renderDailyLessons(q, preferredDayNumber = null, preferredDateStr = null) {
   const section = document.getElementById("daily-seminary");
   const tabsEl = document.getElementById("day-tabs");
   const lessons = q.dailyLessons || [];
@@ -102,6 +115,9 @@ function renderDailyLessons(q, preferredDayNumber = null) {
   let activeIndex = -1;
   if (preferredDayNumber && preferredDayNumber >= 1) {
     activeIndex = lessons.findIndex((l) => l.dayNumber === preferredDayNumber);
+  }
+  if (activeIndex === -1 && preferredDateStr) {
+    activeIndex = lessons.findIndex((l) => l.date === preferredDateStr);
   }
   if (activeIndex === -1) {
     activeIndex = lessons.findIndex((l) => l.date === todayStr);
@@ -162,6 +178,10 @@ function showLessonDetail(lesson) {
     link.classList.remove("hidden");
   } else {
     link.classList.add("hidden");
+  }
+  if (lesson.date) {
+    selectedDateStr = lesson.date;
+    renderMonthlyCalendar();
   }
 }
 
@@ -312,7 +332,15 @@ function goToToday() {
   currentIndex = chronologicalQuotes.findIndex((q) => q.id === todayQuote?.id);
   renderFeatured(todayQuote);
   updateWeekNavButtons();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  const todayStr = getLocalDateStr();
+  const entry = lessonDateMap.get(todayStr);
+  if (entry) {
+    goToDate(todayStr, false);
+  } else {
+    calendarViewDate = parseDateParts(todayStr);
+    renderMonthlyCalendar();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
 
 function updateWeekNavButtons() {
@@ -399,4 +427,128 @@ function downloadStoryCard() {
   link.download = `quotes-of-christ-story-${currentQuote.id}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
+}
+
+function parseDateParts(dateStr) {
+  const [y, m, d] = (dateStr || getLocalDateStr()).split("-").map(Number);
+  return { year: y || 2027, month: (m || 1) - 1, day: d || 1 };
+}
+
+function formatDateStr(year, monthIdx, day) {
+  return `${year}-${String(monthIdx + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function buildLessonDateMap(quotes) {
+  lessonDateMap = new Map();
+  quotes.forEach((week, weekIdx) => {
+    (week.dailyLessons || []).forEach((lesson, lessonIdx) => {
+      if (lesson.date) {
+        lessonDateMap.set(lesson.date, { weekIdx, lessonIdx, lesson });
+      }
+    });
+  });
+}
+
+function bindCalendarControls() {
+  const prevBtn = document.getElementById("cal-prev-month");
+  const nextBtn = document.getElementById("cal-next-month");
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      calendarViewDate.month -= 1;
+      if (calendarViewDate.month < 0) {
+        calendarViewDate.month = 11;
+        calendarViewDate.year -= 1;
+      }
+      renderMonthlyCalendar();
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      calendarViewDate.month += 1;
+      if (calendarViewDate.month > 11) {
+        calendarViewDate.month = 0;
+        calendarViewDate.year += 1;
+      }
+      renderMonthlyCalendar();
+    });
+  }
+}
+
+function renderMonthlyCalendar() {
+  const grid = document.getElementById("cal-grid");
+  const label = document.getElementById("cal-month-label");
+  if (!grid || !label || !calendarViewDate) return;
+
+  const { year, month } = calendarViewDate;
+  const firstOfMonth = new Date(year, month, 1);
+  const startDow = firstOfMonth.getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const todayStr = getLocalDateStr();
+
+  label.textContent = firstOfMonth.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+
+  grid.innerHTML = "";
+  for (let i = 0; i < startDow; i++) {
+    const pad = document.createElement("button");
+    pad.type = "button";
+    pad.className = "cal-day is-outside";
+    pad.disabled = true;
+    pad.setAttribute("aria-hidden", "true");
+    grid.appendChild(pad);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = formatDateStr(year, month, day);
+    const entry = lessonDateMap.get(dateStr);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = String(day);
+    btn.className = "cal-day";
+    if (entry) btn.classList.add("has-lesson");
+    if (entry?.lesson?.schoolNote) btn.classList.add("has-note");
+    if (dateStr === todayStr) btn.classList.add("is-today");
+    if (dateStr === selectedDateStr) btn.classList.add("is-selected");
+
+    btn.title = entry?.lesson?.schoolNote
+      ? `${dateStr}: ${entry.lesson.title} (${entry.lesson.schoolNote})`
+      : entry?.lesson?.title
+      ? `${dateStr}: ${entry.lesson.title}`
+      : dateStr;
+
+    btn.addEventListener("click", () => goToDate(dateStr, true));
+    grid.appendChild(btn);
+  }
+}
+
+function goToDate(dateStr, scrollToSection = true) {
+  selectedDateStr = dateStr;
+  const parts = parseDateParts(dateStr);
+  calendarViewDate = { year: parts.year, month: parts.month, day: parts.day };
+
+  const entry = lessonDateMap.get(dateStr);
+  if (entry) {
+    currentIndex = entry.weekIdx;
+    currentQuote = chronologicalQuotes[currentIndex];
+    renderFeatured(currentQuote, entry.lesson.dayNumber || null, dateStr);
+    updateWeekNavButtons();
+  } else {
+    const fallbackWeekIdx = chronologicalQuotes.findIndex(
+      (w) => dateStr >= w.start && dateStr <= w.end
+    );
+    if (fallbackWeekIdx !== -1) {
+      currentIndex = fallbackWeekIdx;
+      currentQuote = chronologicalQuotes[currentIndex];
+      renderFeatured(currentQuote, null, dateStr);
+      updateWeekNavButtons();
+    }
+  }
+
+  renderMonthlyCalendar();
+  if (scrollToSection) {
+    const target = document.getElementById(entry ? "daily-seminary" : "featured");
+    if (target) target.scrollIntoView({ behavior: "smooth" });
+  }
 }
