@@ -14,9 +14,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     allQuotes.sort((a, b) => b.start.localeCompare(a.start));
 
     populateTopicFilter();
-    currentQuote = pickCurrentWeekQuote(allQuotes);
+    const params = new URLSearchParams(window.location.search);
+    const paramWeek = params.get("week");
+    const paramDay = params.get("day");
+    const linkedQuote = paramWeek
+      ? chronologicalQuotes.find((q) => q.id === paramWeek)
+      : null;
+
+    currentQuote = linkedQuote || pickCurrentWeekQuote(allQuotes);
     currentIndex = chronologicalQuotes.findIndex((q) => q.id === currentQuote?.id);
-    renderFeatured(currentQuote);
+    renderFeatured(currentQuote, paramDay ? parseInt(paramDay, 10) : null);
     updateWeekNavButtons();
     renderArchive(allQuotes);
   } catch (err) {
@@ -31,7 +38,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("next-week-btn").addEventListener("click", () => stepWeek(1));
   document.getElementById("today-btn").addEventListener("click", goToToday);
   document.getElementById("copy-btn").addEventListener("click", copyCurrentQuote);
+  document.getElementById("copy-ig-btn").addEventListener("click", copyInstagramCaption);
   document.getElementById("download-btn").addEventListener("click", downloadQuoteCard);
+  document.getElementById("download-story-btn").addEventListener("click", downloadStoryCard);
 });
 
 function getLocalDateStr() {
@@ -52,7 +61,7 @@ function pickCurrentWeekQuote(quotes) {
   return past || asc[0];
 }
 
-function renderFeatured(q) {
+function renderFeatured(q, preferredDayNumber = null) {
   if (!q) return;
   currentQuote = q;
   document.getElementById("feat-badge").textContent = `${q.year} · ${q.curriculum}`;
@@ -72,10 +81,10 @@ function renderFeatured(q) {
   });
 
   document.getElementById("copy-status").textContent = "";
-  renderDailyLessons(q);
+  renderDailyLessons(q, preferredDayNumber);
 }
 
-function renderDailyLessons(q) {
+function renderDailyLessons(q, preferredDayNumber = null) {
   const section = document.getElementById("daily-seminary");
   const tabsEl = document.getElementById("day-tabs");
   const lessons = q.dailyLessons || [];
@@ -88,9 +97,15 @@ function renderDailyLessons(q) {
   section.classList.remove("hidden");
   tabsEl.innerHTML = "";
 
-  // Auto-select today's lesson if it matches, otherwise default to Day 1
+  // Deep-link day takes priority; otherwise auto-select today's lesson or default to Day 1
   const todayStr = getLocalDateStr();
-  let activeIndex = lessons.findIndex((l) => l.date === todayStr);
+  let activeIndex = -1;
+  if (preferredDayNumber && preferredDayNumber >= 1) {
+    activeIndex = lessons.findIndex((l) => l.dayNumber === preferredDayNumber);
+  }
+  if (activeIndex === -1) {
+    activeIndex = lessons.findIndex((l) => l.date === todayStr);
+  }
   if (activeIndex === -1) activeIndex = 0;
 
   lessons.forEach((lesson, idx) => {
@@ -309,4 +324,79 @@ function updateWeekNavButtons() {
     chronologicalQuotes.length <= 1 ||
     currentIndex < 0 ||
     currentIndex >= chronologicalQuotes.length - 1;
+}
+
+async function copyInstagramCaption() {
+  if (!currentQuote) return;
+  const tagLine = (currentQuote.topics || [])
+    .map((t) => "#" + t.replace(/[^a-zA-Z0-9]/g, ""))
+    .join(" ");
+  const deepLink = `https://quotesofchrist.com/?week=${encodeURIComponent(currentQuote.id)}`;
+  const caption = [
+    `“${currentQuote.quote}”`,
+    `— ${currentQuote.reference} (${currentQuote.scriptureBlock})`,
+    "",
+    currentQuote.reflection || "",
+    "",
+    `Full week & daily Seminary schedule: ${deepLink}`,
+    `Follow @bro_harbnger for weekly quotes & study prompts.`,
+    "",
+    `#QuotesOfChrist #ComeFollowMe #Seminary #NewTestament ${tagLine}`.trim(),
+  ].join("\n");
+
+  try {
+    await navigator.clipboard.writeText(caption);
+    document.getElementById("copy-status").textContent = "Instagram caption copied to clipboard.";
+  } catch {
+    document.getElementById("copy-status").textContent = "Copy failed—please copy manually.";
+  }
+}
+
+function downloadStoryCard() {
+  if (!currentQuote) return;
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+
+  ctx.fillStyle = "#f8f6f2";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = "#2c4a6b";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(64, 96, W - 128, H - 192);
+
+  ctx.fillStyle = "#2c4a6b";
+  ctx.font = "600 30px Inter, Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(currentQuote.weekLabel.toUpperCase(), W / 2, 240);
+
+  ctx.font = "600 36px Inter, Arial, sans-serif";
+  ctx.fillText(currentQuote.scriptureBlock.toUpperCase(), W / 2, 310);
+
+  ctx.fillStyle = "#1f2428";
+  ctx.font = "italic 500 58px Lora, Georgia, serif";
+  const lines = wrapText(ctx, `“${currentQuote.quote}”`, W - 200);
+  const lineHeight = 82;
+  const totalHeight = lines.length * lineHeight;
+  let startY = H / 2 - totalHeight / 2 - 40;
+
+  lines.forEach((line, i) => {
+    ctx.fillText(line, W / 2, startY + i * lineHeight);
+  });
+
+  ctx.fillStyle = "#2c4a6b";
+  ctx.font = "600 40px Inter, Arial, sans-serif";
+  ctx.fillText(`— ${currentQuote.reference}`, W / 2, startY + totalHeight + 70);
+
+  ctx.fillStyle = "#5f6672";
+  ctx.font = "500 30px Inter, Arial, sans-serif";
+  ctx.fillText("quotesofchrist.com  ·  @bro_harbnger", W / 2, H - 180);
+
+  const link = document.createElement("a");
+  link.download = `quotes-of-christ-story-${currentQuote.id}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
 }
